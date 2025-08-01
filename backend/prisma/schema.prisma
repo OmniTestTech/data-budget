@@ -1,0 +1,59 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Tipo {
+  id     Int      @id @default(autoincrement())
+  nome   String
+  grupos Grupo[]
+}
+
+model Grupo {
+  id        Int         @id @default(autoincrement())
+  nome      String
+  tipoId    Int
+  tipo      Tipo        @relation(fields: [tipoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subgrupos Subgrupo[]
+}
+
+model Subgrupo {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  grupoId  Int
+  grupo    Grupo    @relation(fields: [grupoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  linhas   LinhaOrçamentaria[]
+}
+
+model Contrato {
+  id                Int                     @id @default(autoincrement())
+  nome              String
+  gestorResponsavel String?
+  linhas            LinhaOrçamentaria[]
+}
+
+model LinhaOrçamentaria {
+  id          Int       @id @default(autoincrement())
+  codigo      String    @unique
+  nome        String
+  subgrupoId  Int
+  contratoId  Int
+  subgrupo    Subgrupo  @relation(fields: [subgrupoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  contrato    Contrato  @relation(fields: [contratoId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  lancamentos Lancamento[]
+}
+
+model Lancamento {
+  id             Int     @id @default(autoincrement())
+  linhaId        Int
+  ano            Int
+  mes            Int
+  valorPrevisto  Decimal @default(0.00)
+  valorRealizado Decimal @default(0.00)
+  linha          LinhaOrçamentaria @relation(fields: [linhaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  @@unique([linhaId, ano, mes])
+}

@@ -1,0 +1,14 @@
+{
+  "services": [
+    {
+      "name": "backend",
+      "buildCommand": "npm install && npm run build",
+      "startCommand": "npm run start"
+    },
+    {
+      "name": "frontend",
+      "buildCommand": "npm install && npm run build",
+      "startCommand": "npm start"
+    }
+  ]
+}
